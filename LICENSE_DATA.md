@@ -9,7 +9,10 @@ License: https://creativecommons.org/licenses/by/4.0/
 
 Full legal terms: https://creativecommons.org/licenses/by/4.0/legalcode
 
-Attribution: Caglar Uyulan, Thermal Preview Learning and Lyapunov Safeguarding for Satellite Appendage Vibration Control —
+For the current package cite Caglar Uyulan, version 3.0.0, https://doi.org/10.5281/zenodo.25286068.
+The English film and manuscript are included in the documentation.
+
+Source attribution for the reused data and models: Caglar Uyulan, Thermal Preview Learning and Lyapunov Safeguarding for Satellite Appendage Vibration Control —
 reproducibility package, version 2.0.0, https://doi.org/10.5281/zenodo.23126822. Indicate changes and retain the license notice.
 
 Newly authored source code is covered by `LICENSE_CODE.txt`. Rights in cited third-party works are not granted;

@@ -1,59 +1,51 @@
-# Reproducibility package version 2.0.0
+# Reproducing the numerical study
 
-This package accompanies **Thermal Preview Learning and Lyapunov Safeguarding for Satellite Appendage Vibration Control**. It contains simulation evidence and editable manuscript outputs for a major revision. All datasets are computed benchmarks. Publisher PDFs and third-party book illustrations are not redistributed.
+Use a clean extraction for the checksum test. Run the numerical scripts in a second copy because they replace generated files. Commands below assume the repository root and a Python 3.12 environment. All paths are relative to the package. Python 3.12.16 on Windows x64 was used for the supplied runs.
 
-## Environment
-
-Use Python 3.12 and the exact versions in `requirements.txt`. The numerical code uses float64, NumPy/SciPy, Numba with `fastmath=False`, and one BLAS thread. Scientific plots are exported as 420 dpi PNG and vector PDF/SVG. Independent nominal algebra/integration validation was performed in MATLAB R2024b; its report and script are included. Authoring uses python-docx, latex2mathml and Microsoft's installed MathML-to-OMML stylesheet. The supplied DOCX/PDF can be read without rerunning authoring.
-
-From the extracted package directory, install requirements into a dedicated environment and run:
-
-```powershell
+```sh
 python code/verify_package.py
 python -m pip install -r requirements.txt
-python code/revision_studies.py check
-python code/revision_studies.py lhs --N 320 --workers 4
-python code/additional_studies.py
-python code/rbf_comparator.py
-python code/finite_element_validation.py
-python code/refinement_and_hardware.py
-python code/observer_refinement.py
-python code/observer_temperature_calibration.py
-python code/residual_sensor_study.py
-python code/timing_and_electrical.py
-python code/revision_figures.py
+python code/verify_model.py
+python code/band.py
+python code/experiments.py
+python code/spatial.py
+python code/implementation.py
+python code/plots.py
+python code/movie.py
 ```
 
-Commands are ordered here for a clean sequential reproduction. The full uncertainty batch can take over an hour depending on the processor. `refinement_and_hardware.py` includes the high-mode time refinement; `high_mode_timestep.py` is an optional isolated rerun of that check. The full study creates the required report files before timing and plotting. Do not run the legacy `simulate.py --mc` command afterward unless intentionally regenerating the original 40-pair submission: it writes the original report/figure conventions.
+The first Numba invocation compiles kernels. Initial compilation, hardware and host load affect elapsed time. Full runs involve millions of steps. The scripts set one BLAS thread and use up to three simulation workers plus a training worker. Archive checksums apply to the supplied bytes. Floating-point results, times, fonts, PDF metadata and video encodings can change across platforms.
 
-The initial NN labels, fixed split and selected weights are in `data/learning.npz` and `data/network.npz`. They are retained exactly from the initial fully reproducible 6000-point computation; the new architecture studies use the same labels and held-out points. `simulate.py` contains the original data-generation and training code if that stage is to be regenerated in a separate folder. `data/matlab_validation.json` and `independent_validation.mat` preserve the independent original nominal check.
+## Inputs and regeneration
 
-## Model and metric definitions
+The supplied training arrays, fitted models, design and individual case JSON files come from [Uyulan 2026, v2.0.0](https://doi.org/10.5281/zenodo.23126822). The study recomputes the summary from all 320 paired cases. To rebuild the training set and fit the models from scratch in a working copy, run the following commands before the main sequence.
 
-- Native baseline interval is 1/6400 s; 65-mode time checks additionally use 1/12800 and 1/25600 s.
-- Revised principal comparisons integrate 120 s, with RMS including all native samples. The initial submission used a different RMS/time window and is not mixed into the revised result tables.
-- LHS seed is 20261004, paired bootstrap seed 55041. Each of 320 designs is reused by LQR, analytic preview, raw NN and filtered NN.
-- Every channel statistics array has rows: peak, RMS, applied saturation fraction, pre-filter clipping fraction, longest consecutive saturation duration.
-- `max_nominal_true_margin` evaluates the **nominal formula at the true retained state**. It is not the exact uncertain/high-order plant derivative. Observer filtering uses estimated states; this distinction is intentional.
-- Failure termination is distinct from linear instability. A saturated finite trajectory can remain below the termination threshold while the sampled linear spectrum is unstable.
-- FE validation uses independently assembled Hermite elements and mass-normalized patched clamped eigenmodes with modal damping. It retains the same planar beam assumptions and is not hardware validation.
-- Spatial field-aware tests require field reference information; their residual map is analytical, and the original NN learns only the mean-temperature preview component.
-- CPU timings cover cached analytic preview, NN, cubic polynomial and 256-center RBF feedforward evaluation on the identified desktop CPU after warming, excluding preparation and the common feedback/observer/filter.
-- Electrical accounting assumes permittivity, output resistance and loss tangent. Its spectral dielectric quantity is a finite-record proxy, not a measured power budget.
+```sh
+python -c "import sys; sys.path.insert(0,'code'); import simulate; simulate.train()"
+python -c "import sys; sys.path.insert(0,'code'); import fit; fit.polynomial_fit()"
+python code/fit_rbf.py
+```
 
-## Files and audit trail
+An optional independent rerun of the 1,280 archived trajectories is computationally expensive. Use `python code/ensemble.py` in the working copy. The Latin hypercube uses SciPy and seed 20261004. Prefer the supplied design for comparisons across SciPy versions. Rerun experiments.py after replacing any cases. Compare numerical metrics at the precision of each table. Wall times and binary checksums will differ.
 
-`data/` contains per-case outputs, complete reports, design samples, training parameters, exact formula sources and verified reference metadata. `figures/` contains raster/vector figures. `code/` contains all numerical and document-building code. `Response_to_Reviewer.md` maps every critique to evidence and maps the archive deposit to its version DOI. SHA-256 manifests identify the delivered files.
+## Guide to outputs
 
-## Permanent archive and licenses
+| Files in data | Contents |
+|---|---|
+| checks.json | Layered sunrise, bare frequencies, mesh checks, CARE residual, command branches and rate scans |
+| band.json | Cutoff and gain followed by spectral radii for delays of 0, 1 and 2 ticks. Case keys give delay and controller kind, 2 for feedback and 4 for MLP |
+| runs.json, traces.npz | Uniform controller results and nominal 0.1 s samples. RMS and peak outputs are computed before decimation |
+| learning.json, seeds.json | Scaled errors, synthetic flux shift, five retrainings and paired bootstrap |
+| spatial.json, spatial.npz | Reference, preview, filter and residual damping switches, in that order. One means enabled. Telemetry is decimated to 0.1 s |
+| motion.npz | Interior station locations, time, static displacement w, dynamic displacement v and front temperature Tf for the six-pair guarded run |
+| implementation.json | Five-millisecond observer map, thermal sensitivity and warm-call times in µs, at the median, 95th percentile, 99th percentile and maximum |
 
-Version 2.0.0 is deposited in Zenodo: https://doi.org/10.5281/zenodo.23126822.
+The first four spatial telemetry columns give tip error (m), attitude (rad), torque (N m) and voltage 1 (V). Columns 5–6 are voltages 2–3 (V). The arrays named delta and static give physical face difference (K) and static tip position (m). Arrays ending in est sample every fifth reconstructed cell. The shape film uses 36× static deflection and 4,500× vibration at four times simulated speed. The separate spatial cost is relative to each controller's own reference and is unsuitable for ranking references.
 
-The sole archive creator is **Caglar Uyulan**, Faculty of Engineering and Architecture, Department of Mechanical Engineering, İzmir Kâtip Çelebi University, İzmir, Türkiye. Contact: caglar.uyulan@ikcu.edu.tr.
-The deposit creator metadata is distinct from the scholarly authorship and source provenance retained in the manuscript.
+Uniform traces give time, two face temperatures, difference, static and total tip, dynamic tip, hub angle and rate, four commands, running cost, filter activity, deficit, nominal margin and scaled state norm. Units are SI. The channel matrix rows give absolute peaks, RMS, saturation fraction, pre-limit exceedance fraction and longest time at a limit.
 
-Generated data, figures and documentation: **CC BY 4.0**, as stated in `LICENSE_DATA.md`.
-Newly authored source code: **MIT**, full terms in `LICENSE_CODE.txt`.
-Source publisher PDFs, book illustrations and supplied original manuscripts are excluded from redistribution.
-The actual version DOI was reserved in the authenticated Zenodo draft before file assembly. Public publication and
-DOI resolution are checked at release; the local `Zenodo_Publication_Receipt.json` records that subsequent verification.
+The code refers to the precomputed integrated schedule as “oracle”. It uses a prescribed thermal history. The sparse estimator instead extrapolates from present and past thermal samples. Separate mechanical state and residual velocity signals are assumed. The continuous inequality is conditional. Inspect infeasible counts, true-state margins, spectra and saturation together with tracking errors.
+
+## Numerical cross-checks
+
+The nominal guarded exit yields 5.499 µm. The spatial six-pair case 1111 yields 12.14 µm and case 1011 yields 26.49 µm. The 65-mode full-port spectral radius at 6.4 kHz is 1.229738. The 30-mode cutoff at gain 2,500 gives approximately 0.999923 at delays zero and one. The 32-cell core check predicts 11.509 K at 75 s but overestimates the reported peak rate. See the manuscript for assumptions, references and derivations.

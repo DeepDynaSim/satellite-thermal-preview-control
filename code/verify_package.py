@@ -1,36 +1,46 @@
-"""Verify the delivered manifest and essential study/document counts (standard library only)."""
+"""Verify the published artifacts from a clean extraction, using only Python's standard library."""
+import hashlib,json,zipfile,xml.etree.ElementTree as ET
 from pathlib import Path
-import hashlib, json, zipfile, xml.etree.ElementTree as ET
+from statistics import median
+root=Path(__file__).resolve().parents[1]
+def read(name):return json.loads((root/'data'/name).read_text(encoding='utf-8'))
+manifest=(root/'SHA256SUMS.txt').read_text(encoding='utf-8').splitlines()
+seen=set()
+for row in manifest:
+    h,name=row.split('  ',1)
+    f=(root/name).resolve()
+    assert f.is_relative_to(root) and name not in seen and f.is_file(),name
+    seen.add(name)
+    assert hashlib.sha256(f.read_bytes()).hexdigest()==h,name
+assert len(list((root/'data/lhs_cases').glob('case_*.json')))==320
+v=[]
+for i in range(320):
+    row=read(f'lhs_cases/case_{i:04d}.json')
+    assert row['index']==i
+    t=row['results'];assert set(t)=={'LQR','Oracle24','RawNN','FilteredNN'}
+    v.append(1-t['FilteredNN']['tip_rms_m']/t['LQR']['tip_rms_m'])
+assert abs(median(v)-read('learning.json')['guarded']['q'][2])<1e-12 and sum(x>0 for x in v)==318
+sp=read('spatial.json')['cases']
+assert sum(k.startswith('six_') for k in sp)==16
+assert round(sp['six_1111']['tip_m']*1e6,2)==12.14 and round(sp['six_1011']['tip_m']*1e6,2)==26.49
+band=read('band.json')
+for k in ['37','49','65','75']:
+    a,b,c=band[k]['30_2500']
+    assert max(a,b)<1<c
+    for delay in (0,1):
+        for kind in (2,4):
+            assert not band[k][f'case_{delay}_{kind}']['failure']
+assert band['65']['65_5000'][0]>1.2 and read('checks.json')['max_violation']<1e-9
+assert abs(read('runs.json')['MLP_exit']['tip_rms_m']*1e6-5.49873)<1e-4
+file=root/'manuscript/Thermal_Preview_Control.docx'
+with zipfile.ZipFile(file) as z:
+    assert z.testzip() is None and 'word/comments.xml' not in z.namelist()
+    xml=ET.fromstring(z.read('word/document.xml'))
+    def count(k):return len(xml.findall('.//{*}'+k))
+    assert count('oMath')==156 and count('tbl')==8 and count('drawing')==5
+    assert all(count(k)==0 for k in ('ins','del','moveFrom','moveTo'))
+    assert len([a for a in xml.findall('.//{*}t') if a.text and a.text.strip().strip('()').isdigit() and a.text.startswith('(')])>=38
+assert file.with_suffix('.pdf').read_bytes().startswith(b'%PDF-')
+assert (root/'Thermal_Control_EN.mp4').read_bytes()[4:8]==b'ftyp'
+print(f'{len(seen)} files verified. 320 paired cases, 16 factorial cells, 4 plant orders, 156 Office equations, 8 tables and 5 figures.')
 
-ROOT=Path(__file__).resolve().parent.parent
-manifest=ROOT/'SHA256SUMS.txt'
-assert manifest.is_file(), 'Run from the extracted delivered package containing SHA256SUMS.txt.'
-checked=0
-for line in manifest.read_text(encoding='utf-8').splitlines():
-    expected,relative=line.split('  ',1)
-    target=(ROOT/relative).resolve()
-    assert target.is_relative_to(ROOT.resolve()), f'Unexpected manifest path: {relative}'
-    assert target.is_file(), f'Missing file: {relative}'
-    digest=hashlib.sha256(target.read_bytes()).hexdigest()
-    assert digest==expected, f'Checksum mismatch: {relative}'
-    checked+=1
-
-data=ROOT/'data'
-lhs=json.loads((data/'lhs_report.json').read_text(encoding='utf-8'))
-assert lhs['N']==320 and len(lhs['results'])==320
-assert all(set(case)=={'LQR','Oracle24','RawNN','FilteredNN'} for case in lhs['results'])
-refs=json.loads((data/'references/crossref_verified.json').read_text(encoding='utf-8'))
-assert len(refs)==20 and all(r['status']=='verified' for r in refs)
-equations=json.loads((data/'equation_inventory.json').read_text(encoding='utf-8'))
-assert len(equations)==59
-docx=ROOT/'Thermal_Preview_Learning_and_Lyapunov_Safeguarding_Revised.docx'
-with zipfile.ZipFile(docx) as archive:
-    assert archive.testzip() is None
-    xml=ET.fromstring(archive.read('word/document.xml'))
-math_count=len(xml.findall('.//{http://schemas.openxmlformats.org/officeDocument/2006/math}oMath'))
-assert math_count==144
-qa=json.loads((data/'visual_qa.json').read_text(encoding='utf-8'))
-assert qa['all_pages_inspected'] and qa['page_count']==30 and qa['defects_remaining']==0
-print(json.dumps({'manifest_files_verified':checked,'paired_cases':320,'control_laws_per_case':4,
-                  'DOI_records_verified':20,'display_equations':59,'native_Office_Math_objects':math_count,
-                  'document_pages':30,'archive_release_status':'See Zenodo_Deposit_Plan.md'},indent=2))

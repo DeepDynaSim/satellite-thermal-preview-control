@@ -1,0 +1,87 @@
+{
+  "1121": {
+    "hidden": [
+      48,
+      32
+    ],
+    "N_total_nested_design": 6000,
+    "N_training": 4200,
+    "validation_N": 900,
+    "test_N": 900,
+    "epochs": 950,
+    "activation": "tanh",
+    "output_scaling": true,
+    "seed": 1121,
+    "test_scaled_relative_L2": 0.008336005303226307,
+    "validation_mse_in_training_scaling": 5.7574539462217066e-05,
+    "exit_um": 5.474153256325691
+  },
+  "1122": {
+    "hidden": [
+      48,
+      32
+    ],
+    "N_total_nested_design": 6000,
+    "N_training": 4200,
+    "validation_N": 900,
+    "test_N": 900,
+    "epochs": 950,
+    "activation": "tanh",
+    "output_scaling": true,
+    "seed": 1122,
+    "test_scaled_relative_L2": 0.008347713665036293,
+    "validation_mse_in_training_scaling": 5.510111145538297e-05,
+    "exit_um": 5.40674282314003
+  },
+  "1123": {
+    "hidden": [
+      48,
+      32
+    ],
+    "N_total_nested_design": 6000,
+    "N_training": 4200,
+    "validation_N": 900,
+    "test_N": 900,
+    "epochs": 950,
+    "activation": "tanh",
+    "output_scaling": true,
+    "seed": 1123,
+    "test_scaled_relative_L2": 0.010127632151285955,
+    "validation_mse_in_training_scaling": 8.238441169936517e-05,
+    "exit_um": 5.451837513454586
+  },
+  "1124": {
+    "hidden": [
+      48,
+      32
+    ],
+    "N_total_nested_design": 6000,
+    "N_training": 4200,
+    "validation_N": 900,
+    "test_N": 900,
+    "epochs": 950,
+    "activation": "tanh",
+    "output_scaling": true,
+    "seed": 1124,
+    "test_scaled_relative_L2": 0.007534304028216284,
+    "validation_mse_in_training_scaling": 4.458507757567629e-05,
+    "exit_um": 5.694415706021905
+  },
+  "1125": {
+    "hidden": [
+      48,
+      32
+    ],
+    "N_total_nested_design": 6000,
+    "N_training": 4200,
+    "validation_N": 900,
+    "test_N": 900,
+    "epochs": 950,
+    "activation": "tanh",
+    "output_scaling": true,
+    "seed": 1125,
+    "test_scaled_relative_L2": 0.00927232391954789,
+    "validation_mse_in_training_scaling": 6.406236429624429e-05,
+    "exit_um": 5.774400284817575
+  }
+}

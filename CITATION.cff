@@ -1,34 +1,16 @@
 cff-version: 1.2.0
-message: "Please cite the permanent version DOI when using this simulation code, data or manuscript."
-type: software
-title: "Thermal Preview Learning and Lyapunov Safeguarding for Satellite Appendage Vibration Control reproducibility package"
+message: "Please cite this version when using its code or data."
+title: "Thermal preview for flexible satellite panels under sparse sensing and sampled residual damping — reproducibility package"
+type: dataset
+version: "3.0.0"
+date-released: 2026-12-16
+doi: 10.5281/zenodo.25286068
+repository-code: "https://github.com/DeepDynaSim/satellite-thermal-preview-control"
 authors:
   - family-names: Uyulan
     given-names: Caglar
     affiliation: "Faculty of Engineering and Architecture, Department of Mechanical Engineering, İzmir Kâtip Çelebi University, İzmir, Türkiye"
     email: caglar.uyulan@ikcu.edu.tr
-version: 2.0.0
-date-released: 2026-10-03
-doi: 10.5281/zenodo.23126822
-url: "https://github.com/DeepDynaSim/satellite-thermal-preview-control"
-repository-code: "https://github.com/DeepDynaSim/satellite-thermal-preview-control"
 license:
   - MIT
   - CC-BY-4.0
-keywords:
-  - thermally induced vibration
-  - satellite appendage
-  - optimal preview control
-  - neural feedforward
-  - Lyapunov filter
-preferred-citation:
-  type: data
-  authors:
-    - family-names: Uyulan
-      given-names: Caglar
-  title: "Thermal Preview Learning and Lyapunov Safeguarding for Satellite Appendage Vibration Control — reproducibility package"
-  version: 2.0.0
-  year: 2026
-  doi: 10.5281/zenodo.23126822
-  publisher:
-    name: Zenodo
